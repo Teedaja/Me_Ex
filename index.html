@@ -7,16 +7,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="บัญชีของฉัน">
-    <title>Link รับ</title>
-    
+    <title>สมุดบัญชีอัจฉริยะ &amp; สถิติการใช้เงิน</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Google Fonts: Prompt & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -34,7 +34,6 @@
         }
     </script>
     <style>
-        /* ปรับแต่ง Scrollbar สำหรับทั้งโหมดสว่างและโหมดมืด */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -66,7 +65,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-base md:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">Link รับ</h1>
+                        <h1 class="text-base md:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">สมุดบัญชีอัจฉริยะ</h1>
                         <!-- ป้ายสถานะ Google Sheets -->
                         <button onclick="openSheetSettingsModal()" id="syncBadge"
                             class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition cursor-pointer"
@@ -75,15 +74,20 @@
                             <span id="syncStatusText">ในเครื่อง (Local)</span>
                         </button>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">บันทึกรายรับ-รายจ่าย & วิเคราะห์สถิติการใช้เงิน</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">บันทึกรายรับ-รายจ่าย &amp; วิเคราะห์สถิติการใช้เงิน</p>
                 </div>
             </div>
 
             <!-- ตัวเลือกเดือน และปุ่มจัดการ -->
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <div class="relative">
-                    <input type="month" id="monthFilter" onchange="renderApp()"
+                <div class="relative flex items-center gap-1.5">
+                    <input type="month" id="monthFilter" onchange="onMonthFilterChange()"
                         class="bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
+                    <button onclick="toggleAllMonths()" id="allMonthsBtn"
+                        class="px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer whitespace-nowrap"
+                        title="สลับดูรายการทุกเดือนรวมกัน">
+                        ทั้งหมด
+                    </button>
                 </div>
 
                 <!-- ปุ่มสลับธีม สว่าง / มืด -->
@@ -99,9 +103,9 @@
                     title="ซิงก์ข้อมูลล่าสุด">
                     <i id="refreshIcon" class="fa-solid fa-rotate text-sm"></i>
                 </button>
-                
+
                 <!-- ปุ่มเพิ่มรายการสำหรับหน้าจอ iPad / Desktop -->
-                <button onclick="openAddModal()" 
+                <button onclick="openAddModal()"
                     class="hidden md:flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition cursor-pointer">
                     <i class="fa-solid fa-plus"></i>
                     <span>บันทึกรายการ</span>
@@ -136,13 +140,13 @@
 
     <!-- พื้นที่เนื้อหาหลัก -->
     <main class="max-w-6xl mx-auto px-4 md:px-8 pt-6">
-        
+
         <!-- ส่วนที่ 1: การ์ดสรุปยอดเงิน (Balance, Income, Expense) -->
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             <!-- ยอดคงเหลือสุทธิ -->
             <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 dark:from-indigo-950/90 dark:via-slate-900 dark:to-slate-900 rounded-3xl p-5 border border-indigo-500/40 dark:border-indigo-500/30 shadow-lg shadow-indigo-500/10 dark:shadow-indigo-950/40 flex flex-col justify-between text-white">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-indigo-100 dark:text-indigo-200/80 text-sm font-medium">ยอดคงเหลือเดือนนี้</span>
+                    <span id="balanceTitle" class="text-indigo-100 dark:text-indigo-200/80 text-sm font-medium">ยอดคงเหลือเดือนนี้</span>
                     <span class="w-8 h-8 rounded-full bg-white/15 dark:bg-indigo-500/20 border border-white/20 dark:border-indigo-400/20 flex items-center justify-center text-white dark:text-indigo-300">
                         <i class="fa-solid fa-scale-balanced text-sm"></i>
                     </span>
@@ -184,7 +188,7 @@
 
         <!-- ส่วนที่ 2: พื้นที่สถิติการใช้จ่าย (ซ้าย/บน) และ รายการเคลื่อนไหว (ขวา/ล่าง) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
+
             <!-- คอลัมน์ซ้าย (5 ส่วนบน iPad/Desktop): สถิติการเสียรายจ่าย / รายรับ -->
             <section class="lg:col-span-5 bg-white dark:bg-slate-900/90 rounded-3xl p-5 md:p-6 border border-slate-200/80 dark:border-slate-800/90 shadow-sm dark:shadow-lg transition-colors">
                 <div class="flex items-center justify-between mb-5">
@@ -201,7 +205,7 @@
                 </div>
 
                 <!-- กราฟโดนัท SVG แสดงสัดส่วนรายจ่าย/รายรับ (กดเพื่อสลับโหมดได้) -->
-                <div id="chartContainer" onclick="toggleStatsType()" 
+                <div id="chartContainer" onclick="toggleStatsType()"
                     class="flex flex-col items-center justify-center my-4 cursor-pointer group select-none"
                     title="แตะเพื่อสลับระหว่างสถิติรายจ่ายและรายรับ">
                     <div class="relative w-52 h-52 flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-95">
@@ -234,7 +238,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div>
                         <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">ประวัติรายการ</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">รายการบันทึกทั้งหมดในเดือนที่เลือก</p>
+                        <p id="historySubtitle" class="text-xs text-slate-500 dark:text-slate-400">รายการบันทึกทั้งหมดในเดือนที่เลือก</p>
                     </div>
 
                     <!-- แท็บกรองประเภท: ทั้งหมด / รายจ่าย / รายรับ -->
@@ -265,18 +269,18 @@
 
     <!-- ปุ่มลอยด้านล่างสำหรับมือถือ (Floating Action Button) -->
     <div class="fixed bottom-6 right-6 md:hidden z-30">
-        <button onclick="openAddModal()" 
+        <button onclick="openAddModal()"
             class="w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-500 active:scale-90 text-white shadow-xl shadow-indigo-600/30 flex items-center justify-center text-2xl transition cursor-pointer"
             aria-label="เพิ่มรายการใหม่">
             <i class="fa-solid fa-plus"></i>
         </button>
     </div>
 
-    <!-- Modal 1: เพิ่มรายการรายรับ-รายจ่าย -->
+    <!-- Modal 1: เพิ่ม/แก้ไขรายการรายรับ-รายจ่าย -->
     <div id="addModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/70 dark:bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4 transition-opacity">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transform transition-all max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
-                <h3 class="text-xl font-bold text-slate-900 dark:text-slate-100">บันทึกรายการใหม่</h3>
+                <h3 id="addModalTitle" class="text-xl font-bold text-slate-900 dark:text-slate-100">บันทึกรายการใหม่</h3>
                 <button onclick="closeAddModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -385,34 +389,42 @@
                 <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal list-inside bg-slate-50 dark:bg-slate-950/50 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
                     <li>สร้างไฟล์ <strong>Google Sheets</strong> ใหม่ ตั้งชื่อตามต้องการ</li>
                     <li>ไปที่เมนูด้านบนเลือก <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
-                    <li>ลบโค้ดเดิมทิ้งทั้งหมด แล้วกดปุ่ม <strong>"คัดลอกโค้ด"</strong> ด้านล่างไปวางแทนที่</li>
-                    <li>กดปุ่ม <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong></li>
-                    <li>เลือกประเภทเป็น <strong>เว็บแอป (Web app)</strong> &bull; ผู้มีสิทธิ์เข้าถึงเลือกเป็น <strong>ทุกคน (Anyone)</strong></li>
-                    <li>คัดลอก <strong>Web app URL</strong> ที่ได้มาวางในช่องด้านบนแล้วกดบันทึก</li>
+                    <li>ลบโค้ดเดิมทิ้งทั้งหมด แล้วกดปุ่ม <strong>"คัดลอกโค้ด"</strong> ด้านล่างไปวางแทนที่ แล้วกด <strong>บันทึก</strong></li>
+                    <li><strong>กรณีทำครั้งแรก:</strong> กด <strong>ทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong> &gt; เลือกประเภท <strong>เว็บแอป (Web app)</strong> &gt; ผู้มีสิทธิ์เข้าถึงเลือก <strong>ทุกคน (Anyone)</strong></li>
+                    <li><strong>กรณีอัปเดตโค้ดเดิม:</strong> กด <strong>Deploy &gt; จัดการการทำให้ใช้งานได้ (Manage deployments)</strong> &gt; กดรูปดินสอแก้ไข &gt; ช่องเวอร์ชันเปลี่ยนเป็น <strong>เวอร์ชันใหม่ (New version)</strong> &gt; กด <strong>Deploy</strong> (ใช้ลิงก์เดิมต่อได้ทันที)</li>
+                    <li>คัดลอก <strong>Web app URL</strong> มาวางในช่องด้านบนแล้วกดบันทึก</li>
                 </ol>
 
                 <!-- กล่องแสดงโค้ด Apps Script พร้อมปุ่มคัดลอก -->
                 <div class="relative">
                     <div class="flex items-center justify-between bg-slate-800 px-3.5 py-2 rounded-t-xl border border-b-0 border-slate-700">
-                        <span class="text-xs font-mono text-slate-300">Code.gs (Google Apps Script)</span>
+                        <span class="text-xs font-mono text-slate-300">Code.gs (Google Apps Script v2)</span>
                         <button onclick="copyAppsScriptCode()" id="copyCodeBtn"
                             class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                             <i class="fa-regular fa-copy"></i> <span>คัดลอกโค้ด</span>
                         </button>
                     </div>
-                    <textarea id="appsScriptCodeArea" readonly rows="8"
+                    <textarea id="appsScriptCodeArea" readonly rows="10"
                         class="w-full p-3.5 text-xs font-mono text-emerald-300 bg-slate-950 border border-slate-700 rounded-b-xl focus:outline-none">function doGet(e) {
   var sheet = getOrCreateSheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Bangkok';
   var data = sheet.getDataRange().getValues();
   var result = [];
-  for (var i = 1; i < data.length; i++) {
-    if (data[i][0]) {
+  for (var i = 1; i &lt; data.length; i++) {
+    var hasContent = data[i][0] || data[i][1] || data[i][4] || data[i][5];
+    if (hasContent) {
+      var rowId = String(data[i][0] || '').trim();
+      if (!rowId) {
+        rowId = 'tx_row_' + (i + 1);
+        sheet.getRange(i + 1, 1).setValue(rowId);
+      }
       result.push({
-        id: String(data[i][0]),
-        date: formatDateStr(data[i][1]),
-        type: String(data[i][2]),
-        category: String(data[i][3]),
-        amount: Number(data[i][4]),
+        id: rowId,
+        date: formatDateStr(data[i][1], tz),
+        type: String(data[i][2] || 'expense').trim(),
+        category: String(data[i][3] || '').trim(),
+        amount: parseAmountVal(data[i][4]),
         note: String(data[i][5] || '')
       });
     }
@@ -422,22 +434,38 @@
 }
 
 function doPost(e) {
-  var sheet = getOrCreateSheet();
-  var payload = JSON.parse(e.postData.contents);
-  if (payload.action === 'add') {
-    var item = payload.item;
-    sheet.appendRow([item.id, item.date, item.type, item.category, item.amount, item.note]);
-  } else if (payload.action === 'delete') {
-    var data = sheet.getDataRange().getValues();
-    for (var i = data.length - 1; i >= 1; i--) {
-      if (String(data[i][0]) === String(payload.id)) {
-        sheet.deleteRow(i + 1);
-        break;
+  try {
+    var sheet = getOrCreateSheet();
+    var payload = JSON.parse(e.postData.contents);
+    if (payload.action === 'add') {
+      var item = payload.item;
+      sheet.appendRow([item.id, "'" + item.date, item.type, item.category, Number(item.amount) || 0, item.note || '']);
+    } else if (payload.action === 'update') {
+      var item = payload.item;
+      var data = sheet.getDataRange().getValues();
+      for (var i = 1; i &lt; data.length; i++) {
+        if (String(data[i][0]).trim() === String(item.id).trim()) {
+          sheet.getRange(i + 1, 1, 1, 6).setValues([[
+            item.id, "'" + item.date, item.type, item.category, Number(item.amount) || 0, item.note || ''
+          ]]);
+          break;
+        }
+      }
+    } else if (payload.action === 'delete') {
+      var data = sheet.getDataRange().getValues();
+      for (var i = data.length - 1; i &gt;= 1; i--) {
+        if (String(data[i][0]).trim() === String(payload.id).trim()) {
+          sheet.deleteRow(i + 1);
+          break;
+        }
       }
     }
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
-    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function getOrCreateSheet() {
@@ -449,11 +477,22 @@ function getOrCreateSheet() {
   return sheet;
 }
 
-function formatDateStr(val) {
+function parseAmountVal(val) {
+  if (typeof val === 'number') return val;
+  var cleaned = String(val || '0').replace(/[฿,\s]/g, '');
+  return Number(cleaned) || 0;
+}
+
+function formatDateStr(val, tz) {
+  if (!val) return '';
   if (val instanceof Date) {
-    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    var formatted = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+    var parts = formatted.split('-');
+    var y = parseInt(parts[0], 10);
+    if (y &gt; 2400) y -= 543;
+    return y + '-' + parts[1] + '-' + parts[2];
   }
-  return String(val).substring(0, 10);
+  return String(val).replace(/^'/, '').trim();
 }</textarea>
                 </div>
             </div>
@@ -516,10 +555,13 @@ function formatDateStr(val) {
         let transactions = [];
         let gasWebAppUrl = '';
         let currentTypeFilter = 'all';
-        let statsType = 'expense'; // 'expense' หรือ 'income' สำหรับกราฟโดนัท
+        let statsType = 'expense';
+        let showAllMonths = false;
         let selectedFormType = 'expense';
         let selectedCategoryId = 'food';
+        let editingTransactionId = null;
         let pendingConfirmAction = null;
+        let pendingPushPromise = Promise.resolve();
 
         // ==========================================
         // 2. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ
@@ -527,12 +569,11 @@ function formatDateStr(val) {
         window.onload = function () {
             initTheme();
 
-            // ตั้งค่าตัวเลือกเดือนเริ่มต้นเป็นเดือนปัจจุบัน
             const now = new Date();
             const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             document.getElementById('monthFilter').value = currentMonth;
+            updateMonthControlsUI();
 
-            // โหลดการตั้งค่า Google Sheets URL
             gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
             if (gasWebAppUrl) {
                 document.getElementById('gasUrlInput').value = gasWebAppUrl;
@@ -541,16 +582,13 @@ function formatDateStr(val) {
                 updateSyncBadge('local');
             }
 
-            // โหลดข้อมูลรายการในเครื่อง
             loadLocalTransactions();
             renderApp();
 
-            // หากเชื่อมต่อ Google Sheets ไว้ ให้ซิงก์ข้อมูลล่าสุดอัตโนมัติ
             if (gasWebAppUrl) {
                 syncFromGoogleSheets(false);
             }
 
-            // ปิดเมนู Dropdown เมื่อคลิกพื้นที่อื่น
             document.addEventListener('click', function (e) {
                 const dropdown = document.getElementById('menuDropdown');
                 const menuBtn = document.getElementById('menuBtn');
@@ -561,25 +599,24 @@ function formatDateStr(val) {
         };
 
         // ==========================================
-        // 3. ระบบสลับธีม สว่าง (Light) / มืด (Dark)
+        // 3. ระบบสลับธีม สว่าง / มืด (Light & Dark Mode)
         // ==========================================
         function initTheme() {
-            const savedTheme = localStorage.getItem(THEME_KEY);
-            const isDark = savedTheme ? savedTheme === 'dark' : true;
-            applyTheme(isDark);
+            const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+            applyTheme(savedTheme);
         }
 
         function toggleTheme() {
-            const isCurrentlyDark = document.documentElement.classList.contains('dark');
-            const nextIsDark = !isCurrentlyDark;
-            localStorage.setItem(THEME_KEY, nextIsDark ? 'dark' : 'light');
-            applyTheme(nextIsDark);
+            const isDark = document.documentElement.classList.contains('dark');
+            const nextTheme = isDark ? 'light' : 'dark';
+            localStorage.setItem(THEME_KEY, nextTheme);
+            applyTheme(nextTheme);
         }
 
-        function applyTheme(isDark) {
+        function applyTheme(theme) {
             const htmlEl = document.documentElement;
             const iconEl = document.getElementById('themeIcon');
-            if (isDark) {
+            if (theme === 'dark') {
                 htmlEl.classList.add('dark');
                 if (iconEl) iconEl.className = 'fa-solid fa-sun text-sm';
             } else {
@@ -589,7 +626,91 @@ function formatDateStr(val) {
         }
 
         // ==========================================
-        // 4. การจัดการข้อมูลในเครื่อง (Local Storage) & Google Sheets
+        // 4. ฟังก์ชันแปลงข้อมูลให้รองรับทุกรูปแบบจาก Google Sheets & เวลาท้องถิ่น
+        // ==========================================
+        function getLocalDateString(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function normalizeDateFromSheet(rawVal) {
+            if (!rawVal) return '';
+            const str = String(rawVal).replace(/^'/, '').trim();
+            if (!str) return '';
+
+            // 1. รูปแบบ YYYY-MM-DD หรือ YYYY/MM/DD (ไม่รวม ISO ที่มี T)
+            const ymdMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!T)/);
+            if (ymdMatch) {
+                let y = parseInt(ymdMatch[1], 10);
+                if (y > 2400) y -= 543;
+                const m = ymdMatch[2].padStart(2, '0');
+                const d = ymdMatch[3].padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            // 2. รูปแบบ DD/MM/YYYY หรือ DD-MM-YYYY
+            const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+            if (dmyMatch) {
+                let y = parseInt(dmyMatch[3], 10);
+                if (y > 2400) y -= 543;
+                const m = dmyMatch[2].padStart(2, '0');
+                const d = dmyMatch[1].padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            // 3. รูปแบบ ISO String (มีหรือไม่มี Z) หรือ JS Date String
+            const parsedDate = new Date(str);
+            if (!isNaN(parsedDate.getTime())) {
+                let y = parsedDate.getFullYear();
+                if (y > 2400) y -= 543;
+                const m = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                const d = String(parsedDate.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            return str.substring(0, 10);
+        }
+
+        function normalizeTypeFromSheet(rawVal) {
+            const s = String(rawVal || '').trim().toLowerCase();
+            if (s === 'income' || s.includes('รายรับ') || s === 'รับ') return 'income';
+            return 'expense';
+        }
+
+        function normalizeAmountFromSheet(rawVal) {
+            if (typeof rawVal === 'number') return isNaN(rawVal) ? 0 : rawVal;
+            const cleaned = String(rawVal || '0').replace(/[฿,\s]/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function normalizeCategoryFromSheet(type, rawVal) {
+            const list = CATEGORIES[type] || [];
+            const s = String(rawVal || '').trim();
+            const sLower = s.toLowerCase();
+            const byId = list.find(c => c.id.toLowerCase() === sLower);
+            if (byId) return byId.id;
+            const byName = list.find(c => c.name === s || (s && (c.name.includes(s) || s.includes(c.name.split('/')[0]))));
+            if (byName) return byName.id;
+            return type === 'income' ? 'other_inc' : 'other_exp';
+        }
+
+        function sortTransactionsDesc(list) {
+            return list.sort((a, b) => {
+                const dateDiff = (b.date || '').localeCompare(a.date || '');
+                if (dateDiff !== 0) return dateDiff;
+                const extractNum = (tx) => {
+                    const match = String(tx.id || '').match(/(\d+)/);
+                    return match ? Number(match[1]) : 0;
+                };
+                return extractNum(b) - extractNum(a);
+            });
+        }
+
+        // ==========================================
+        // 5. การจัดการข้อมูลในเครื่อง (Local Storage) & Google Sheets
         // ==========================================
         function loadLocalTransactions() {
             try {
@@ -701,76 +822,158 @@ function formatDateStr(val) {
             updateSyncBadge('syncing');
 
             try {
-                const response = await fetch(gasWebAppUrl);
+                await pendingPushPromise;
+
+                const fetchUrl = gasWebAppUrl + (gasWebAppUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+                const response = await fetch(fetchUrl, { redirect: 'follow' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
                 const result = await response.json();
 
                 if (result && result.status === 'success' && Array.isArray(result.data)) {
-                    transactions = result.data.map(item => ({
-                        id: String(item.id),
-                        date: String(item.date).substring(0, 10),
-                        type: item.type === 'income' ? 'income' : 'expense',
-                        category: String(item.category),
-                        amount: Number(item.amount) || 0,
-                        note: String(item.note || '')
-                    }));
+                    transactions = result.data.map((item, idx) => {
+                        const type = normalizeTypeFromSheet(item.type);
+                        return {
+                            id: String(item.id || ('tx_sheet_' + (idx + 1))).trim(),
+                            date: normalizeDateFromSheet(item.date),
+                            type: type,
+                            category: normalizeCategoryFromSheet(type, item.category),
+                            amount: normalizeAmountFromSheet(item.amount),
+                            note: String(item.note || '')
+                        };
+                    });
                     saveLocalTransactions();
                     renderApp();
                     updateSyncBadge('connected');
-                    if (showFeedback) showToast('ซิงก์ข้อมูลจาก Google Sheets สำเร็จ', 'success');
+                    if (showFeedback) showToast(`ซิงก์สำเร็จ (${transactions.length} รายการ)`, 'success');
                 } else {
                     throw new Error('Invalid response format');
                 }
             } catch (error) {
                 console.error('Google Sheets Sync Error:', error);
                 updateSyncBadge('error');
-                if (showFeedback) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ ตรวจสอบลิงก์อีกครั้ง', 'error');
+                if (showFeedback) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ ตรวจสอบสิทธิ์ Anyone', 'error');
             } finally {
                 if (refreshIcon) refreshIcon.classList.remove('fa-spin');
             }
         }
 
-        async function pushChangeToGoogleSheets(payload) {
-            if (!gasWebAppUrl) return;
+        function pushChangeToGoogleSheets(payload) {
+            if (!gasWebAppUrl) return Promise.resolve();
             updateSyncBadge('syncing');
-            try {
-                await fetch(gasWebAppUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                updateSyncBadge('connected');
-            } catch (error) {
-                console.error('Push to Google Sheets Error:', error);
-                updateSyncBadge('error');
-            }
+
+            const task = async () => {
+                try {
+                    const response = await fetch(gasWebAppUrl, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const result = await response.json();
+                    if (result && result.status === 'success') {
+                        updateSyncBadge('connected');
+                    } else {
+                        throw new Error((result && result.message) || 'Unknown Apps Script error');
+                    }
+                } catch (error) {
+                    console.error('Push to Google Sheets Error:', error);
+                    updateSyncBadge('error');
+                    showToast('ส่งข้อมูลขึ้น Google Sheets ไม่สำเร็จ กรุณาตรวจสิทธิ์ Anyone และ Deploy เวอร์ชันใหม่', 'error');
+                }
+            };
+
+            pendingPushPromise = pendingPushPromise.then(task, task);
+            return pendingPushPromise;
         }
 
-        function copyAppsScriptCode() {
+        async function copyAppsScriptCode() {
             const textarea = document.getElementById('appsScriptCodeArea');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
+            const btn = document.getElementById('copyCodeBtn');
+            const codeText = textarea.value;
+            let copied = false;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(codeText);
+                    copied = true;
+                } catch (err) {
+                    copied = false;
+                }
+            }
+
+            if (!copied) {
+                textarea.focus();
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                try {
+                    copied = document.execCommand('copy');
+                } catch (err) {
+                    copied = false;
+                }
+            }
+
+            if (copied) {
                 showToast('คัดลอกโค้ด Google Apps Script แล้ว', 'success');
-            } catch (err) {
-                showToast('ไม่สามารถคัดลอกอัตโนมัติ กรุณากดคัดลอกด้วยตนเอง', 'error');
+                if (btn) {
+                    const originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>คัดลอกแล้ว</span>';
+                    setTimeout(() => { btn.innerHTML = originalHtml; }, 2000);
+                }
+            } else {
+                showToast('ไม่สามารถคัดลอกอัตโนมัติ กรุณากดค้างเพื่อคัดลอกด้วยตนเอง', 'error');
             }
         }
 
         // ==========================================
-        // 5. การแสดงผลสรุปยอด กราฟสถิติ และรายการ
+        // 6. การแสดงผลสรุปยอด กราฟสถิติ และรายการ
         // ==========================================
+        function onMonthFilterChange() {
+            showAllMonths = false;
+            updateMonthControlsUI();
+            renderApp();
+        }
+
+        function toggleAllMonths(forceState) {
+            showAllMonths = typeof forceState === 'boolean' ? forceState : !showAllMonths;
+            updateMonthControlsUI();
+            renderApp();
+        }
+
+        function jumpToMonth(ym) {
+            if (!ym) return;
+            document.getElementById('monthFilter').value = ym;
+            showAllMonths = false;
+            updateMonthControlsUI();
+            renderApp();
+        }
+
+        function updateMonthControlsUI() {
+            const monthInput = document.getElementById('monthFilter');
+            const allBtn = document.getElementById('allMonthsBtn');
+            if (!monthInput || !allBtn) return;
+
+            if (showAllMonths) {
+                monthInput.classList.add('opacity-50');
+                allBtn.className = 'px-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap shadow-sm';
+            } else {
+                monthInput.classList.remove('opacity-50');
+                allBtn.className = 'px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 text-xs font-medium transition cursor-pointer whitespace-nowrap';
+            }
+        }
+
         function renderApp() {
             const selectedMonth = document.getElementById('monthFilter').value;
-            const monthlyTransactions = transactions.filter(t => t.date && t.date.startsWith(selectedMonth));
+            const filteredTransactions = (!showAllMonths && selectedMonth)
+                ? transactions.filter(t => t.date && t.date.startsWith(selectedMonth))
+                : [...transactions];
 
             let incomeSum = 0;
             let expenseSum = 0;
             let incomeCount = 0;
             let expenseCount = 0;
 
-            monthlyTransactions.forEach(t => {
+            filteredTransactions.forEach(t => {
                 const amt = Number(t.amount) || 0;
                 if (t.type === 'income') {
                     incomeSum += amt;
@@ -783,18 +986,24 @@ function formatDateStr(val) {
 
             const balance = incomeSum - expenseSum;
             const savingsRate = incomeSum > 0 ? Math.max(0, ((incomeSum - expenseSum) / incomeSum) * 100) : 0;
+            const periodLabel = showAllMonths ? 'ทั้งหมด' : 'ในเดือนนี้';
+
+            document.getElementById('balanceTitle').textContent = showAllMonths ? 'ยอดคงเหลือทั้งหมด' : 'ยอดคงเหลือเดือนนี้';
+            document.getElementById('historySubtitle').textContent = showAllMonths
+                ? 'รายการบันทึกทั้งหมดทุกเดือนรวมกัน'
+                : 'รายการบันทึกทั้งหมดในเดือนที่เลือก';
 
             document.getElementById('totalBalance').textContent = formatCurrency(balance);
             document.getElementById('savingsRateText').textContent = `อัตราการออม ${savingsRate.toFixed(1)}% ของรายรับ`;
 
             document.getElementById('totalIncome').textContent = `+${formatCurrency(incomeSum)}`;
-            document.getElementById('incomeCountText').textContent = `${incomeCount} รายการในเดือนนี้`;
+            document.getElementById('incomeCountText').textContent = `${incomeCount} รายการ${periodLabel}`;
 
             document.getElementById('totalExpense').textContent = `-${formatCurrency(expenseSum)}`;
-            document.getElementById('expenseCountText').textContent = `${expenseCount} รายการในเดือนนี้`;
+            document.getElementById('expenseCountText').textContent = `${expenseCount} รายการ${periodLabel}`;
 
-            renderStatistics(monthlyTransactions, incomeSum, expenseSum);
-            renderTransactionList(monthlyTransactions);
+            renderStatistics(filteredTransactions, incomeSum, expenseSum);
+            renderTransactionList(filteredTransactions);
         }
 
         function toggleStatsType() {
@@ -818,7 +1027,6 @@ function formatDateStr(val) {
             const nextStatsHint = document.getElementById('nextStatsHint');
             const breakdownHeading = document.getElementById('breakdownHeading');
 
-            // อัปเดตข้อความและสีป้ายตามโหมด รายจ่าย / รายรับ
             if (isExpense) {
                 statsTitle.textContent = 'สถิติการใช้เงิน';
                 badgeText.textContent = 'เฉพาะรายจ่าย';
@@ -858,7 +1066,7 @@ function formatDateStr(val) {
                 topPercentEl.textContent = '0%';
                 breakdownList.innerHTML = `
                     <div class="text-center py-6 bg-slate-50 dark:bg-slate-950/60 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-                        <p class="text-sm text-slate-400 dark:text-slate-500">ยังไม่มีข้อมูล${isExpense ? 'รายจ่าย' : 'รายรับ'}ในเดือนนี้</p>
+                        <p class="text-sm text-slate-400 dark:text-slate-500">ยังไม่มีข้อมูล${isExpense ? 'รายจ่าย' : 'รายรับ'}${showAllMonths ? '' : 'ในเดือนนี้'}</p>
                     </div>
                 `;
                 return;
@@ -904,7 +1112,7 @@ function formatDateStr(val) {
                         <span class="font-bold font-num text-slate-900 dark:text-slate-100">${formatCurrency(stat.amount)}</span>
                     </div>
                     <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-500" 
+                        <div class="h-full rounded-full transition-all duration-500"
                              style="width: ${stat.percent}%; background-color: ${stat.color};"></div>
                     </div>
                 </div>
@@ -913,22 +1121,49 @@ function formatDateStr(val) {
 
         function renderTransactionList(monthlyTransactions) {
             const listEl = document.getElementById('transactionList');
-            
-            let filtered = monthlyTransactions;
+
+            let filtered = [...monthlyTransactions];
             if (currentTypeFilter !== 'all') {
-                filtered = monthlyTransactions.filter(t => t.type === currentTypeFilter);
+                filtered = filtered.filter(t => t.type === currentTypeFilter);
             }
 
-            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            sortTransactionsDesc(filtered);
 
             if (filtered.length === 0) {
+                const hasOtherMonthsData = !showAllMonths && transactions.length > 0;
+                let extraHelperHtml = '';
+                if (hasOtherMonthsData) {
+                    const latestTx = sortTransactionsDesc([...transactions]).find(t => t.date && t.date.length >= 7);
+                    const latestMonth = latestTx ? latestTx.date.substring(0, 7) : '';
+                    extraHelperHtml = `
+                        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 flex flex-col items-center gap-2">
+                            <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                                พบข้อมูลทั้งหมด ${transactions.length} รายการในเดือนอื่น
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                ${latestMonth ? `
+                                    <button onclick="jumpToMonth('${escapeAttr(latestMonth)}')"
+                                        class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition cursor-pointer">
+                                        ไปเดือนล่าสุด (${escapeHTML(latestMonth)})
+                                    </button>
+                                ` : ''}
+                                <button onclick="toggleAllMonths(true)"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition cursor-pointer">
+                                    ดูทั้งหมดทุกเดือน
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
                 listEl.innerHTML = `
-                    <div class="text-center py-12 bg-slate-50 dark:bg-slate-950/60 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                    <div class="text-center py-10 px-4 bg-slate-50 dark:bg-slate-950/60 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                         <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-3 text-lg">
                             <i class="fa-solid fa-receipt"></i>
                         </div>
-                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">ไม่พบรายการบันทึก</p>
-                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">กดปุ่ม "บันทึกรายการ" เพื่อเริ่มจดรายรับ-รายจ่าย</p>
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">ไม่พบรายการบันทึก${showAllMonths ? '' : 'ในเดือนที่เลือก'}</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">กดปุ่ม "บันทึกรายการ" หรือตรวจสอบเดือนด้านบน</p>
+                        ${extraHelperHtml}
                     </div>
                 `;
                 return;
@@ -940,6 +1175,7 @@ function formatDateStr(val) {
                 const amountText = `${isExpense ? '-' : '+'}${formatCurrency(item.amount)}`;
                 const amountColor = isExpense ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400';
                 const displayTitle = item.note && item.note.trim() !== '' ? item.note : cat.name;
+                const safeId = escapeAttr(item.id);
 
                 return `
                     <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-950/70 hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-slate-200/70 dark:border-slate-800/80 transition group">
@@ -957,9 +1193,14 @@ function formatDateStr(val) {
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 shrink-0 ml-2">
-                            <span class="text-sm md:text-base font-bold font-num ${amountColor}">${amountText}</span>
-                            <button onclick="askDeleteTransaction('${item.id}')" 
+                        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
+                            <span class="text-sm md:text-base font-bold font-num ${amountColor} mr-1">${amountText}</span>
+                            <button onclick="openEditModal('${safeId}')"
+                                class="w-8 h-8 rounded-xl text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/15 flex items-center justify-center transition cursor-pointer"
+                                title="แก้ไขรายการ">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="askDeleteTransaction('${safeId}')"
                                 class="w-8 h-8 rounded-xl text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/15 flex items-center justify-center transition cursor-pointer"
                                 title="ลบรายการ">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
@@ -971,26 +1212,49 @@ function formatDateStr(val) {
         }
 
         // ==========================================
-        // 6. การจัดการฟอร์มเพิ่มรายการ (Modal & Form)
+        // 7. การจัดการฟอร์มเพิ่ม/แก้ไขรายการ (Modal & Form)
         // ==========================================
         function openAddModal() {
+            editingTransactionId = null;
             const modal = document.getElementById('addModal');
+            document.getElementById('addModalTitle').textContent = 'บันทึกรายการใหม่';
             document.getElementById('transactionForm').reset();
-            
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('dateInput').value = today;
+
+            document.getElementById('dateInput').value = getLocalDateString();
 
             selectTransactionType('expense');
+            document.getElementById('submitBtn').textContent = 'บันทึกรายการ';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            
+
             setTimeout(() => document.getElementById('amountInput').focus(), 100);
+        }
+
+        function openEditModal(id) {
+            const tx = transactions.find(t => t.id === id);
+            if (!tx) return;
+
+            editingTransactionId = id;
+            const modal = document.getElementById('addModal');
+            document.getElementById('addModalTitle').textContent = 'แก้ไขรายการ';
+
+            selectTransactionType(tx.type);
+            selectCategory(tx.category);
+
+            document.getElementById('amountInput').value = tx.amount;
+            document.getElementById('noteInput').value = tx.note || '';
+            document.getElementById('dateInput').value = tx.date || getLocalDateString();
+            document.getElementById('submitBtn').textContent = 'บันทึกการแก้ไข';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function closeAddModal() {
             const modal = document.getElementById('addModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            editingTransactionId = null;
         }
 
         function selectTransactionType(type) {
@@ -1020,7 +1284,7 @@ function formatDateStr(val) {
 
             grid.innerHTML = list.map(cat => {
                 const isSelected = cat.id === selectedCategoryId;
-                const activeRing = isSelected 
+                const activeRing = isSelected
                     ? (selectedFormType === 'expense' ? 'ring-2 ring-rose-500 bg-rose-500/10 dark:bg-rose-500/15' : 'ring-2 ring-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/15')
                     : 'bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800';
 
@@ -1043,13 +1307,42 @@ function formatDateStr(val) {
 
         function handleFormSubmit(event) {
             event.preventDefault();
-            
+
             const amount = parseFloat(document.getElementById('amountInput').value);
             const note = document.getElementById('noteInput').value.trim();
             const date = document.getElementById('dateInput').value;
 
             if (isNaN(amount) || amount <= 0) {
                 showToast('กรุณากรอกจำนวนเงินให้ถูกต้อง', 'error');
+                return;
+            }
+
+            if (editingTransactionId) {
+                const idx = transactions.findIndex(t => t.id === editingTransactionId);
+                if (idx !== -1) {
+                    const updatedItem = {
+                        id: editingTransactionId,
+                        type: selectedFormType,
+                        category: selectedCategoryId,
+                        amount: amount,
+                        note: note,
+                        date: date
+                    };
+                    transactions[idx] = updatedItem;
+                    saveLocalTransactions();
+
+                    if (!showAllMonths && date) {
+                        document.getElementById('monthFilter').value = date.substring(0, 7);
+                    }
+
+                    closeAddModal();
+                    renderApp();
+                    showToast(gasWebAppUrl ? 'อัปเดตและกำลังซิงก์ขึ้น Google Sheets...' : 'อัปเดตรายการเรียบร้อยแล้ว', 'success');
+
+                    if (gasWebAppUrl) {
+                        pushChangeToGoogleSheets({ action: 'update', item: updatedItem });
+                    }
+                }
                 return;
             }
 
@@ -1065,8 +1358,9 @@ function formatDateStr(val) {
             transactions.push(newTransaction);
             saveLocalTransactions();
 
-            const txMonth = date.substring(0, 7);
-            document.getElementById('monthFilter').value = txMonth;
+            if (!showAllMonths && date) {
+                document.getElementById('monthFilter').value = date.substring(0, 7);
+            }
 
             closeAddModal();
             renderApp();
@@ -1078,7 +1372,7 @@ function formatDateStr(val) {
         }
 
         // ==========================================
-        // 7. ตัวกรองและการจัดการข้อมูล (Filters & Actions)
+        // 8. ตัวกรองและการจัดการข้อมูล (Filters & Actions)
         // ==========================================
         function setTypeFilter(type) {
             currentTypeFilter = type;
@@ -1100,10 +1394,10 @@ function formatDateStr(val) {
         function openConfirmModal(title, message, onConfirm, isDanger = true) {
             document.getElementById('confirmTitle').textContent = title;
             document.getElementById('confirmMessage').textContent = message;
-            
+
             const iconBg = document.getElementById('confirmIconBg');
             const actionBtn = document.getElementById('confirmActionBtn');
-            
+
             if (isDanger) {
                 iconBg.className = 'w-12 h-12 rounded-full bg-rose-500/15 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto mb-4 text-xl';
                 actionBtn.className = 'py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium text-sm transition cursor-pointer';
@@ -1150,9 +1444,12 @@ function formatDateStr(val) {
 
         function askResetDemoData() {
             toggleMenuDropdown();
+            const extraNote = gasWebAppUrl
+                ? ' (เฉพาะในเครื่องนี้ หากกดซิงก์ข้อมูลจาก Google Sheets จะกลับมาทับ)'
+                : '';
             openConfirmModal(
                 'โหลดข้อมูลตัวอย่าง?',
-                'ข้อมูลในเครื่องปัจจุบันจะถูกแทนที่ด้วยข้อมูลตัวอย่างสำหรับทดสอบดูสถิติ',
+                'ข้อมูลในเครื่องปัจจุบันจะถูกแทนที่ด้วยข้อมูลตัวอย่างสำหรับทดสอบดูสถิติ' + extraNote,
                 () => {
                     transactions = generateSampleData();
                     saveLocalTransactions();
@@ -1165,9 +1462,12 @@ function formatDateStr(val) {
 
         function askClearAllData() {
             toggleMenuDropdown();
+            const extraNote = gasWebAppUrl
+                ? ' (ลบเฉพาะข้อมูลแคชในเครื่อง ข้อมูลบน Google Sheets จะยังอยู่เหมือนเดิม)'
+                : '';
             openConfirmModal(
                 'ล้างข้อมูลในเครื่อง?',
-                'รายรับ-รายจ่ายที่เก็บในเครื่องนี้จะถูกลบออกทั้งหมด',
+                'รายรับ-รายจ่ายที่เก็บในเครื่องนี้จะถูกลบออกทั้งหมด' + extraNote,
                 () => {
                     transactions = [];
                     saveLocalTransactions();
@@ -1186,8 +1486,8 @@ function formatDateStr(val) {
             }
 
             let csvContent = '\uFEFFวันที่,ประเภท,หมวดหมู่,รายละเอียด,จำนวนเงิน (บาท)\n';
-            
-            const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const sorted = sortTransactionsDesc([...transactions]);
             sorted.forEach(t => {
                 const typeText = t.type === 'expense' ? 'รายจ่าย' : 'รายรับ';
                 const catName = getCategoryInfo(t.type, t.category).name;
@@ -1199,7 +1499,7 @@ function formatDateStr(val) {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `รายรับรายจ่าย_${new Date().toISOString().split('T')[0]}.csv`);
+            link.setAttribute('download', `รายรับรายจ่าย_${getLocalDateString()}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -1209,7 +1509,7 @@ function formatDateStr(val) {
         }
 
         // ==========================================
-        // 8. ฟังก์ชันเสริม (Helper Functions)
+        // 9. ฟังก์ชันเสริม (Helper Functions)
         // ==========================================
         function getCategoryInfo(type, categoryId) {
             const list = CATEGORIES[type] || [];
@@ -1232,18 +1532,28 @@ function formatDateStr(val) {
 
         function formatThaiDate(dateStr) {
             const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
+            const parts = String(dateStr || '').split('-');
+            if (parts.length !== 3) return dateStr || '-';
             const day = parseInt(parts[2], 10);
             const month = months[parseInt(parts[1], 10) - 1];
             const year = parseInt(parts[0], 10) + 543;
+            if (!month || isNaN(day) || isNaN(year)) return dateStr;
             return `${day} ${month} ${String(year).slice(-2)}`;
         }
 
         function escapeHTML(str) {
             const div = document.createElement('div');
-            div.textContent = str;
+            div.textContent = String(str == null ? '' : str);
             return div.innerHTML;
+        }
+
+        function escapeAttr(str) {
+            return String(str == null ? '' : str)
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
         }
 
         let toastTimeout;
